@@ -285,3 +285,49 @@ test('router: blocked/redirect/handler routes keep precedence and NEVER consult 
   for (const p of Object.keys(probes)) await handleFetch(req(p), env).catch(() => {});
   assert.deepEqual(runtime.record, [], 'route precedence: the runtime bucket must not be read for non-static routes');
 });
+
+
+test('edge cache: expired provenance is bypassed even when cache returns a hit', async () => {
+  const p = '/live-intel.json', key = FEEDS[p].key;
+  const stale = new Response('old', {headers:{
+    'X-Feed-Source':'runtime-r2','X-Feed-Sha256':sha('old'),
+    'X-Feed-Generated-At':iso(NOW - FEED_MAX_AGE_MS - 1000),
+    'ETag':'"' + sha('old') + '"'
+  }});
+  const original=globalThis.caches;
+  globalThis.caches={default:{async match(){return stale;}}};
+  try {
+    const b=bucket({[key]:object(FEED_BODY)});
+    const res=await serveFeed(req(p),{RUNTIME_FEED:b},p,null,NOW);
+    assert.equal(await res.text(),FEED_BODY);
+    assert.deepEqual(b.record,[key]);
+  } finally {globalThis.caches=original;}
+});
+test('edge cache: match failure still serves valid R2 and put rejection is isolated', async () => {
+  const p='/live-intel.json',key=FEEDS[p].key;
+  const original=globalThis.caches,waits=[];
+  globalThis.caches={default:{async match(){throw Error('cache fault');},async put(){throw Error('cache write fault');}}};
+  try {
+    const b=bucket({[key]:object(FEED_BODY)});
+    const res=await serveFeed(req(p),{RUNTIME_FEED:b},p,{waitUntil:p=>waits.push(p)},NOW);
+    assert.equal(await res.text(),FEED_BODY);
+    await Promise.all(waits);
+    assert.deepEqual(b.record,[key]);
+  } finally {globalThis.caches=original;}
+});
+test('edge cache: valid cached ETag honors conditional GET without R2 read', async () => {
+  const p='/live-intel.json',key=FEEDS[p].key;
+  const b=bucket({[key]:object(FEED_BODY)}),original=globalThis.caches,waits=[];
+  let stored;
+  globalThis.caches={default:{async match(){return stored;},async put(_,res){stored=res;}}};
+  try {
+    const first=await serveFeed(req(p),{RUNTIME_FEED:b},p,{waitUntil:p=>waits.push(p)},NOW);
+    assert.equal(await first.text(),FEED_BODY);
+    await Promise.all(waits);
+    const conditional=await serveFeed(req(p,{headers:{'If-None-Match':'W/"'+sha(FEED_BODY)+'"'}}),{RUNTIME_FEED:b},p,null,NOW);
+    assert.equal(conditional.status,304);
+    assert.equal(await conditional.text(),'');
+    assert.equal(conditional.headers.get('Content-Length'),null);
+    assert.deepEqual(b.record,[key]);
+  } finally {globalThis.caches=original;}
+});
