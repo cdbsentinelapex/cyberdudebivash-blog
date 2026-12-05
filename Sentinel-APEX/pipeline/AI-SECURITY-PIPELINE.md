@@ -89,8 +89,8 @@ evidence label (`VERIFIED_ADVISORY`, `PUBLISHED_RESEARCH`, `CORROBORATED_LEAD`).
 
 ## Scheduling & deploy budget
 
-Workflow: `.github/workflows/ai-security-intel.yml`, cron `7 */6 * * *`
-(00:07, 06:07, 12:07 and 18:07 UTC). Four scheduled executions/day replace twelve.
+Workflow: `.github/workflows/ai-security-intel.yml`, cron `7 */9 * * *`
+(00:07, 09:07 and 18:07 UTC; gaps 9, 9 and 6 hours). Three scheduled executions/day replace four under the pre-revenue profile. This is not a rolling nine-hour interval or an assurance that live customer freshness is maintained.
 This is a configuration estimate, not a billing or freshness guarantee.
 See `docs/runbooks/P0-ACTIONS-USAGE-GOVERNANCE.md` before activation.
 

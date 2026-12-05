@@ -6,11 +6,11 @@ on:
     paths:
       - '.github/workflows/pipeline-health-certification.yml'
   schedule:
-    # Four full source-truth certifications per day, offset from :00.
+    # Three full source-truth certifications per day, offset from :00.
     # The independent 30-minute freshness-check.yml stays active and fail-closed;
     # this reduces redundant, resource-heavy certification jobs without
     # loosening source-yield, quality, or customer-delivery acceptance gates.
-    - cron: '49 2,8,14,20 * * *'
+    - cron: '49 2,11,20 * * *'
   workflow_dispatch:
     inputs:
       attempt_recovery:

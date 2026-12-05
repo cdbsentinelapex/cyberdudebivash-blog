@@ -2,14 +2,15 @@
 // CDB-GAUP-002 static audit only. No writes or activation authority.
 const fs=require('node:fs');
 const path=require('node:path');
+// Pre-revenue nine-hour profile: UTC calendar schedule, not a rolling timer.
 const POLICY={
   "ai-security-intel.yml": {
     "events": [
       "schedule",
       "workflow_dispatch"
     ],
-    "cron": "7 */6 * * *",
-    "maxRuns": 4,
+    "cron": "7 */9 * * *",
+    "maxRuns": 3,
     "jobs": 1,
     "maxTimeout": 8
   },
@@ -22,8 +23,9 @@ const POLICY={
     "maxRuns": 48,
     "jobs": 1,
     "maxTimeout": 15,
-    "target": "27 */6 * * *",
-    "hold": "Prove Cloudflare Cron and customer delivery"
+    "target": "27 */9 * * *",
+    "hold": "Prove Cloudflare Cron and customer delivery",
+    "targetMaxRuns": 3
   },
   "backup-customer-data.yml": {
     "events": [
@@ -83,8 +85,9 @@ const POLICY={
     "maxRuns": 24,
     "jobs": 1,
     "maxTimeout": 20,
-    "target": "17 */6 * * *",
-    "hold": "Prove hourly publication replacement"
+    "target": "17 */9 * * *",
+    "hold": "Prove hourly publication replacement",
+    "targetMaxRuns": 3
   },
   "cloudflare-production-deploy.yml": {
     "events": [
@@ -122,8 +125,8 @@ const POLICY={
       "schedule",
       "workflow_dispatch"
     ],
-    "cron": "19 */6 * * *",
-    "maxRuns": 4,
+    "cron": "19 */9 * * *",
+    "maxRuns": 3,
     "jobs": 1,
     "maxTimeout": 10
   },
@@ -148,8 +151,9 @@ const POLICY={
     "maxRuns": 48,
     "jobs": 2,
     "maxTimeout": 35,
-    "target": "13 */6 * * *",
-    "hold": "Prove independent 90/180-minute and 75-minute monitors"
+    "target": "13 */9 * * *",
+    "hold": "Prove independent 90/180-minute and 75-minute monitors",
+    "targetMaxRuns": 3
   },
   "generate-rss.yml": {
     "events": [
@@ -179,8 +183,8 @@ const POLICY={
       "schedule",
       "workflow_dispatch"
     ],
-    "cron": "47 */6 * * *",
-    "maxRuns": 4,
+    "cron": "47 */9 * * *",
+    "maxRuns": 3,
     "jobs": 1,
     "maxTimeout": 10
   },
@@ -190,8 +194,8 @@ const POLICY={
       "schedule",
       "workflow_dispatch"
     ],
-    "cron": "49 2,8,14,20 * * *",
-    "maxRuns": 4,
+    "cron": "49 2,11,20 * * *",
+    "maxRuns": 3,
     "jobs": 1,
     "maxTimeout": 15
   },
@@ -225,8 +229,9 @@ const POLICY={
     "maxRuns": 1,
     "jobs": 1,
     "maxTimeout": 10,
-    "target": "41 */6 * * *",
-    "hold": "Preserve failed/cancelled producer drift assessment before batching"
+    "target": "41 */9 * * *",
+    "hold": "Preserve failed/cancelled producer drift assessment before batching",
+    "targetMaxRuns": 3
   },
   "report-renderer-ci.yml": {
     "events": [
@@ -261,8 +266,9 @@ const POLICY={
     "maxRuns": 48,
     "jobs": 1,
     "maxTimeout": 7,
-    "target": "3 */6 * * *",
-    "hold": "Prove replacement ingestion within 90/180-minute gates"
+    "target": "3 */9 * * *",
+    "hold": "Prove replacement ingestion within 90/180-minute gates",
+    "targetMaxRuns": 3
   },
   "sentinel-branding-check.yml": {
     "events": [
@@ -312,8 +318,9 @@ const POLICY={
     "maxRuns": 48,
     "jobs": 1,
     "maxTimeout": 10,
-    "target": "21 */6 * * *",
-    "hold": "Prove R2 freshness margin and replacement for suppressed bot push events"
+    "target": "21 */9 * * *",
+    "hold": "Prove R2 freshness margin and replacement for suppressed bot push events",
+    "targetMaxRuns": 3
   },
   "test.yml": {
     "events": [
@@ -358,7 +365,7 @@ function validate(inventory,policy){
   if(timeout>p.maxTimeout)errors.push(name+": job timeout sum exceeds ceiling");
  }
  const entries=Object.entries(policy);
- return {errors,workflowCount:actual.length,scheduledPeakDay:entries.reduce((n,[,p])=>n+p.maxRuns,0),conditionalTargetPeakDay:entries.reduce((n,[,p])=>n+(p.target?4:p.maxRuns),0),holds:entries.filter(([,p])=>p.hold).map(([name,p])=>({name,target:p.target,reason:p.hold})),activation:"HOLD",note:"Static configuration audit, not account budget or runtime hard cap or continuity certification"};
+ return {errors,workflowCount:actual.length,profile:'PRE_REVENUE_NINE_HOUR_UTC',scheduledPeakDay:entries.reduce((n,[,p])=>n+p.maxRuns,0),conditionalTargetPeakDay:entries.reduce((n,[,p])=>n+(p.target?p.targetMaxRuns:p.maxRuns),0),holds:entries.filter(([,p])=>p.hold).map(([name,p])=>({name,target:p.target,targetMaxRuns:p.targetMaxRuns,reason:p.hold})),activation:"HOLD",note:"Static configuration audit, not account budget or runtime hard cap or continuity certification"};
 }
 function readInventory(root=path.resolve(__dirname,'..')){const yaml=require('js-yaml');const dir=path.join(root,'.github','workflows');return Object.fromEntries(fs.readdirSync(dir).filter(n=>/\.ya?ml$/.test(n)).sort().map(n=>[n,yaml.load(fs.readFileSync(path.join(dir,n),'utf8'))]));}
 module.exports={POLICY,validate,readInventory};

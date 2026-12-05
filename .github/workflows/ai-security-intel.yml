@@ -3,7 +3,7 @@ name: "🧠 SENTINEL APEX — AI Security Intelligence Pipeline"
 # Dedicated AI Security Intelligence lane, run ALONGSIDE (never merged with) the
 # general intel pipeline (sentinel-apex.yml). See Sentinel-APEX/pipeline/AI-SECURITY-PIPELINE.md.
 #
-# Dedicated AI intelligence cadence: every six UTC hours at minute 7.
+# Pre-revenue AI batch cadence: 00:07, 09:07, 18:07 UTC (9/9/6-hour gaps).
 # Hosting retirement does not increase ingestion or publication workload.
 #
 # Offset from :00 (rather than exactly on the hour) so this schedule doesn't
@@ -15,7 +15,7 @@ name: "🧠 SENTINEL APEX — AI Security Intelligence Pipeline"
 
 on:
   schedule:
-    - cron: "7 */6 * * *"   # every 6 UTC hours, :07
+    - cron: "7 */9 * * *"   # three UTC calendar runs/day
   workflow_dispatch:
     inputs:
       run_analyst:

@@ -12,7 +12,7 @@ on:
       # Do not regenerate/push customer source data on unrelated tests-js edits.
       - '.github/workflows/intelligence-hub.yml'
   schedule:
-    - cron: '47 */6 * * *'
+    - cron: '47 */9 * * *'
   workflow_dispatch:
 
 permissions:

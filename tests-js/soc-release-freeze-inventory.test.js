@@ -52,9 +52,9 @@ test('five-writer inventory matches the checked-in published schedules',()=>{
   const expectations=[
     [/cron:\s*["']3,33 \* \* \* \*["']/,'sentinel-apex.yml'],
     [/cron:\s*["']17 \* \* \* \*["']/,'blogger-syndication.yml'],
-    [/cron:\s*["']7 \*\/6 \* \* \*["']/,'ai-security-intel.yml'],
-    [/cron:\s*["']19 \*\/6 \* \* \*["']/,'cve-pages.yml'],
-    [/cron:\s*["']47 \*\/6 \* \* \*["']/,'intelligence-hub.yml']
+    [/cron:\s*["']7 \*\/9 \* \* \*["']/,'ai-security-intel.yml'],
+    [/cron:\s*["']19 \*\/9 \* \* \*["']/,'cve-pages.yml'],
+    [/cron:\s*["']47 \*\/9 \* \* \*["']/,'intelligence-hub.yml']
   ];
   for(const [regex,name] of expectations)assert.match(read('.github/workflows/'+name),regex);
 });

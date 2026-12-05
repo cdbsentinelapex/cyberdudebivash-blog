@@ -41,9 +41,9 @@ They are the *only* candidates for an operator-approved temporary pause:
 |---|---|---|
 | [sentinel-apex.yml](https://github.com/cdbsentinelapex/cyberdudebivash-blog/actions/workflows/sentinel-apex.yml) | :03 and :33 each hour | Yes, main intelligence publisher |
 | [blogger-syndication.yml](https://github.com/cdbsentinelapex/cyberdudebivash-blog/actions/workflows/blogger-syndication.yml) | :17 each hour | Yes, publication receipts; also affects CTI Blogger delivery |
-| [ai-security-intel.yml](https://github.com/cdbsentinelapex/cyberdudebivash-blog/actions/workflows/ai-security-intel.yml) | :07 every six hours | Yes, AI intelligence state |
-| [cve-pages.yml](https://github.com/cdbsentinelapex/cyberdudebivash-blog/actions/workflows/cve-pages.yml) | :19 every six hours | Yes, CVE pages and sitemap |
-| [intelligence-hub.yml](https://github.com/cdbsentinelapex/cyberdudebivash-blog/actions/workflows/intelligence-hub.yml) | :47 every six hours | Yes, via \`scripts/publish-intelligence-hub.sh\` |
+| [ai-security-intel.yml](https://github.com/cdbsentinelapex/cyberdudebivash-blog/actions/workflows/ai-security-intel.yml) | :07 at 00, 09, 18 UTC (9/9/6h) | Yes, AI intelligence state |
+| [cve-pages.yml](https://github.com/cdbsentinelapex/cyberdudebivash-blog/actions/workflows/cve-pages.yml) | :19 at 00, 09, 18 UTC (9/9/6h) | Yes, CVE pages and sitemap |
+| [intelligence-hub.yml](https://github.com/cdbsentinelapex/cyberdudebivash-blog/actions/workflows/intelligence-hub.yml) | :47 at 00, 09, 18 UTC (9/9/6h) | Yes, via \`scripts/publish-intelligence-hub.sh\` |
 
 **Do not disable**
 [generate-rss.yml](https://github.com/cdbsentinelapex/cyberdudebivash-blog/actions/workflows/generate-rss.yml):

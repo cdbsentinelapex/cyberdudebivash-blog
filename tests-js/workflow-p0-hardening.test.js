@@ -116,7 +116,7 @@ function hubWriterScopeIsSafe(yaml) {
       "generate-intelligence-hub.js",".github/workflows/intelligence-hub.yml"]
       .every(file=>push.includes("'" + file + "'")) &&
     yaml.includes(mainOnly) &&
-    yaml.includes("cron: '47 */6 * * *'") &&
+    yaml.includes("cron: '47 */9 * * *'") &&
     yaml.includes("  workflow_dispatch:") &&
     yaml.includes('run: bash scripts/publish-intelligence-hub.sh') &&
     yaml.includes('cancel-in-progress: false');
