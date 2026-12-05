@@ -89,11 +89,10 @@ evidence label (`VERIFIED_ADVISORY`, `PUBLISHED_RESEARCH`, `CORROBORATED_LEAD`).
 
 ## Scheduling & deploy budget
 
-Workflow: `.github/workflows/ai-security-intel.yml`, cron `0 */2 * * *`
-(even UTC hours :00). This lands pushes inside the Vercel deploy window defined
-by `vercel-ignore-build.sh` (bot builds allowed only in the first 10 minutes of
-even UTC hours), so the pipeline never contributes to deployment rate-limit
-exhaustion. Commit prefix `SENTINEL APEX AI-SEC:` is matched by the bot throttle.
+Workflow: `.github/workflows/ai-security-intel.yml`, cron `7 */6 * * *`
+(00:07, 06:07, 12:07 and 18:07 UTC). Four scheduled executions/day replace twelve.
+This is a configuration estimate, not a billing or freshness guarantee.
+See `docs/runbooks/P0-ACTIONS-USAGE-GOVERNANCE.md` before activation.
 
 ## Outputs
 
