@@ -70,7 +70,7 @@ function sample({withException=true}={}){
   if(withException)budgetEvidence.releaseException=exception();
   return {
     approvedSha:SHA,accountId:ACCOUNT,nowMs:NOW,
-    git:{origin:'https://github.com/CYBERDUDEBIVASH-ECOSYSTEM/cyberdudebivash-blog.git',
+    git:{origin:'https://github.com/cdbsentinelapex/cyberdudebivash-blog.git',
       head:SHA,upstream:SHA,clean:true,shallow:false},
     budgetEvidence,
     bundle:{

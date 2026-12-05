@@ -1,6 +1,6 @@
 # SENTINEL APEX SOC — P0 protected release freeze (current procedure)
 
-**Scope:** \`CYBERDUDEBIVASH-ECOSYSTEM/cyberdudebivash-blog\`,
+**Scope:** \`cdbsentinelapex/cyberdudebivash-blog\`,
 Cloudflare Worker \`cyberdudebivash-blog\`, existing Custom Domains
 \`soc.cyberdudebivash.in\` and \`blog.cyberdudebivash.in\`.
 
@@ -39,14 +39,14 @@ They are the *only* candidates for an operator-approved temporary pause:
 
 | Workflow in the current organization | Current schedule (UTC) | Git writer |
 |---|---|---|
-| [sentinel-apex.yml](https://github.com/CYBERDUDEBIVASH-ECOSYSTEM/cyberdudebivash-blog/actions/workflows/sentinel-apex.yml) | :03 and :33 each hour | Yes, main intelligence publisher |
-| [blogger-syndication.yml](https://github.com/CYBERDUDEBIVASH-ECOSYSTEM/cyberdudebivash-blog/actions/workflows/blogger-syndication.yml) | :17 each hour | Yes, publication receipts; also affects CTI Blogger delivery |
-| [ai-security-intel.yml](https://github.com/CYBERDUDEBIVASH-ECOSYSTEM/cyberdudebivash-blog/actions/workflows/ai-security-intel.yml) | :07 every six hours | Yes, AI intelligence state |
-| [cve-pages.yml](https://github.com/CYBERDUDEBIVASH-ECOSYSTEM/cyberdudebivash-blog/actions/workflows/cve-pages.yml) | :19 every six hours | Yes, CVE pages and sitemap |
-| [intelligence-hub.yml](https://github.com/CYBERDUDEBIVASH-ECOSYSTEM/cyberdudebivash-blog/actions/workflows/intelligence-hub.yml) | :47 every six hours | Yes, via \`scripts/publish-intelligence-hub.sh\` |
+| [sentinel-apex.yml](https://github.com/cdbsentinelapex/cyberdudebivash-blog/actions/workflows/sentinel-apex.yml) | :03 and :33 each hour | Yes, main intelligence publisher |
+| [blogger-syndication.yml](https://github.com/cdbsentinelapex/cyberdudebivash-blog/actions/workflows/blogger-syndication.yml) | :17 each hour | Yes, publication receipts; also affects CTI Blogger delivery |
+| [ai-security-intel.yml](https://github.com/cdbsentinelapex/cyberdudebivash-blog/actions/workflows/ai-security-intel.yml) | :07 every six hours | Yes, AI intelligence state |
+| [cve-pages.yml](https://github.com/cdbsentinelapex/cyberdudebivash-blog/actions/workflows/cve-pages.yml) | :19 every six hours | Yes, CVE pages and sitemap |
+| [intelligence-hub.yml](https://github.com/cdbsentinelapex/cyberdudebivash-blog/actions/workflows/intelligence-hub.yml) | :47 every six hours | Yes, via \`scripts/publish-intelligence-hub.sh\` |
 
 **Do not disable**
-[generate-rss.yml](https://github.com/CYBERDUDEBIVASH-ECOSYSTEM/cyberdudebivash-blog/actions/workflows/generate-rss.yml):
+[generate-rss.yml](https://github.com/cdbsentinelapex/cyberdudebivash-blog/actions/workflows/generate-rss.yml):
 it is now a **read-only RSS source-truth validator**, with
 \`permissions: contents: read\`, no schedule, no commit, and no push.
 The older six-workflow inventory is obsolete. Do not pause security-audit,
@@ -86,7 +86,7 @@ Use the *current* repository, not the retired
 Do not execute these commands or disable anything without owner approval.
 
 \`\`\`powershell
-$Repo = "CYBERDUDEBIVASH-ECOSYSTEM/cyberdudebivash-blog"
+$Repo = "cdbsentinelapex/cyberdudebivash-blog"
 $Writers = @(
   "sentinel-apex.yml",
   "blogger-syndication.yml",

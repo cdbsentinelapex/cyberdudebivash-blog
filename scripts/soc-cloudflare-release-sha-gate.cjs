@@ -8,15 +8,16 @@
  * No deployment, customer operations, secret printing, or repository writes.
  */
 const cp = require('node:child_process');
-const REPO = 'CYBERDUDEBIVASH-ECOSYSTEM/cyberdudebivash-blog';
+const REPO = 'cdbsentinelapex/cyberdudebivash-blog';
+const REPO_ID = '1216849478';
 const SHA = /^[a-f0-9]{40}$/i;
 const approvedOrigin = (x) => typeof x === 'string' &&
-  /^(?:https:\/\/github\.com\/|git@github\.com:|ssh:\/\/git@github\.com\/)CYBERDUDEBIVASH-ECOSYSTEM\/cyberdudebivash-blog(?:\.git)?$/i.test(x.trim());
+  /^(?:https:\/\/github\.com\/|git@github\.com:|ssh:\/\/git@github\.com\/)cdbsentinelapex\/cyberdudebivash-blog(?:\.git)?$/i.test(x.trim());
 const norm = x => typeof x === 'string' && SHA.test(x) ? x.toLowerCase() : null;
-function verify({event, ref, repository, origin, githubSha, headSha, mainSha, inputSha, approvedSha} = {}) {
+function verify({event, ref, repository, repositoryId, origin, githubSha, headSha, mainSha, inputSha, approvedSha} = {}) {
   const errors = new Set();
   if (event !== 'workflow_dispatch' || ref !== 'refs/heads/main') errors.add('NOT_MAIN_MANUAL_DISPATCH');
-  if (repository !== REPO || !approvedOrigin(origin)) errors.add('UNAPPROVED_REPOSITORY');
+  if (repository !== REPO || repositoryId !== REPO_ID || !approvedOrigin(origin)) errors.add('UNAPPROVED_REPOSITORY');
   const values = [githubSha, headSha, mainSha, inputSha, approvedSha].map(norm);
   if (values.some(x => !x)) errors.add('RELEASE_SHA_MISSING_OR_INVALID');
   else if (new Set(values).size !== 1) errors.add('RELEASE_SHA_NOT_PINNED_TO_CURRENT_MAIN');
@@ -45,6 +46,7 @@ if (require.main === module) {
       event: process.env.GITHUB_EVENT_NAME,
       ref: process.env.GITHUB_REF,
       repository: process.env.GITHUB_REPOSITORY,
+      repositoryId: process.env.GITHUB_REPOSITORY_ID,
       githubSha: process.env.GITHUB_SHA,
       inputSha: process.env.CDB_SOC_RELEASE_INPUT_SHA,
       approvedSha: process.env.CDB_SOC_APPROVED_RELEASE_SHA,
