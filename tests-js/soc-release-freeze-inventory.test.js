@@ -10,7 +10,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const root=path.join(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
-const repo='CYBERDUDEBIVASH-ECOSYSTEM/cyberdudebivash-blog';
+const repo='cdbsentinelapex/cyberdudebivash-blog';
 const doc=read('PRODUCTION_FREEZE_PROCEDURE.md');
 const WRITERS=[
   'sentinel-apex.yml',

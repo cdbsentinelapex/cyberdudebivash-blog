@@ -382,3 +382,35 @@ test('signer canonicalisation: RFC 3986 path/query encoding, sorted query, heade
   const b = sign({ method: 'PUT', host: 'h', path: '/b/k', headers: { 'x-amz-meta-a': 'a b' }, payloadHash: sha256Hex(''), accessKeyId: 'K', secretAccessKey: 'S', date: new Date('2026-11-24T00:00:00Z') });
   assert.equal(a.signature, b.signature);
 });
+
+
+test('failed feed HEAD cannot authorize overwrite of a newer remote object', async () => {
+  const key=PREFIX+'live-intel.json';
+  const failures={['HEAD '+key]:{times:0,status:403}};
+  const s=await mockS3({failures});
+  const newer=repo({stamp:Date.parse(NOW)-60000});
+  const older=repo({stamp:Date.parse(NOW)-3600000});
+  try {
+    assert.equal((await run(base(newer),envFor(s.port))).code,0);
+    const before=s.store.get(key).body.toString();
+    const mark=s.log.length;
+    failures['HEAD '+key].times=1;
+    const res=await run(base(older),envFor(s.port));
+    assert.equal(res.code,2);
+    assert.ok(res.json.failed.includes('live-intel.json:HEAD_HTTP_403'));
+    assert.equal(s.store.get(key).body.toString(),before);
+    assert.ok(!s.log.slice(mark).some(x=>x.method==='PUT'&&x.key===key));
+  } finally {await s.close();}
+});
+test('existing feed without valid provenance is not blindly overwritten', async () => {
+  const key=PREFIX+'live-intel.json';
+  const s=await mockS3(),root=repo();
+  try {
+    s.store.set(key,{body:Buffer.from('preserve'),meta:{},etag:'unknown'});
+    const res=await run(base(root),envFor(s.port));
+    assert.equal(res.code,2);
+    assert.ok(res.json.failed.includes('live-intel.json:HEAD_FEED_PROVENANCE_INVALID'));
+    assert.equal(s.store.get(key).body.toString(),'preserve');
+    assert.ok(!s.log.some(x=>x.method==='PUT'&&x.key===key));
+  } finally {await s.close();}
+});

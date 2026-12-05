@@ -22,7 +22,8 @@ test('manual-only confirmed workflow has no scheduled, PR or push trigger', () =
   assert.match(yaml, /Backup proof not authorized[\s\S]*?exit 2/);
   assert.ok(!yaml.split('\n').some(line => line.trim().startsWith('if:') && line.includes('inputs.confirmation')));
   assert.match(yaml, /github\.ref == 'refs\/heads\/main'/);
-  assert.match(yaml, /github\.repository == 'CYBERDUDEBIVASH-ECOSYSTEM\/cyberdudebivash-blog'/);
+  assert.match(yaml, /github\.repository == 'cdbsentinelapex\/cyberdudebivash-blog'/);
+  assert.match(yaml, /github\.repository_id == '1216849478'/);
   assert.match(yaml, /timeout-minutes:\s*5/);
 });
 test('read-only minimal GitHub permissions and no public artifact uploads', () => {

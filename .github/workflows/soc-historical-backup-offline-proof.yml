@@ -24,7 +24,7 @@ concurrency:
 jobs:
   verify-historical-backup:
     name: "Read-only historical AES-GCM and restore-schema proof"
-    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'CYBERDUDEBIVASH-ECOSYSTEM/cyberdudebivash-blog' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'cdbsentinelapex/cyberdudebivash-blog' && github.repository_id == '1216849478' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

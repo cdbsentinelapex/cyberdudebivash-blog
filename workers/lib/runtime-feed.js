@@ -125,12 +125,31 @@ async function serveFeed(request, env, pathname, ctx, nowMs = Date.now()) {
     const cache = request.method === 'GET' && typeof caches !== 'undefined' && caches && caches.default ? caches.default : null;
     const cacheKey = cache ? new Request(new URL(pathname, request.url).toString(), { method: 'GET' }) : null;
     if (cache) {
-      const hit = await cache.match(cacheKey);
+      // A cache outage is not an R2 outage. Never bypass a valid bucket
+      // because the optional per-colo cache failed or returned expired data.
+      let hit;
+      try { hit = await cache.match(cacheKey); } catch (_) { /* read R2 instead */ }
       if (hit) {
-        // The cached copy carries the short internal TTL; restore the public Cache-Control.
-        const out = new Response(hit.body, hit);
-        out.headers.set('Cache-Control', spec.headers['Cache-Control']);
-        return out;
+        const info = hit.status === 200 && hit.headers.get('X-Feed-Source') === 'runtime-r2'
+          ? feedInfo({ customMetadata: {
+              sha256: hit.headers.get('X-Feed-Sha256'),
+              'generated-at': hit.headers.get('X-Feed-Generated-At'),
+            } }, nowMs)
+          : null;
+        const etag = info && '"' + info.sha + '"';
+        if (info && hit.headers.get('ETag') === etag) {
+          const headers = new Headers(hit.headers);
+          headers.set('Cache-Control', spec.headers['Cache-Control']);
+          const inm = request.headers.get('If-None-Match');
+          if (inm && inm.split(',').some(v => v.trim().replace(/^W\//, '') === etag)) {
+            headers.delete('Content-Length');
+            void discard(hit);
+            return new Response(null, { status: 304, headers });
+          }
+          return new Response(hit.body, { status: 200, headers });
+        }
+        // An expired/invalid cache entry cannot be evidence of current R2.
+        void discard(hit);
       }
     }
 
@@ -149,7 +168,9 @@ async function serveFeed(request, env, pathname, ctx, nowMs = Date.now()) {
       // must not set the Worker-side TTL: store a copy that expires after FEED_CACHE_SECONDS.
       const stored = new Response(response.clone().body, response);
       stored.headers.set('Cache-Control', 'public, max-age=' + FEED_CACHE_SECONDS);
-      ctx.waitUntil(cache.put(cacheKey, stored));
+      try {
+        ctx.waitUntil(Promise.resolve().then(() => cache.put(cacheKey, stored)).catch(() => {}));
+      } catch (_) { /* optional cache must not suppress a valid runtime response */ }
     }
     return response;
   } catch (_) {

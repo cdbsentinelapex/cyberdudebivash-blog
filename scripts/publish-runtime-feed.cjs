@@ -232,7 +232,16 @@ async function main(argv, env, deps = {}) {
   };
   const head = async (key) => {
     const r = await client.call('HEAD', key, {}, {}, null, false);
-    return r.status === 200 ? r.headers : null;
+    if (r.status === 404) return null;
+    if (r.status !== 200) throw new Error('HEAD_HTTP_' + r.status);
+    // Do not treat an unreadable existing feed as absent; that would defeat
+    // the monotonic guard and could overwrite a newer customer snapshot.
+    const h = r.headers || {};
+    if (!/^[a-f0-9]{64}$/i.test(h['x-amz-meta-sha256'] || '') ||
+        !Number.isFinite(Date.parse(h['x-amz-meta-generated-at'] || ''))) {
+      throw new Error('HEAD_FEED_PROVENANCE_INVALID');
+    }
+    return h;
   };
 
   // 3. Feeds first (highest value): dedupe by sha256, never move backwards in time.
