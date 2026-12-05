@@ -66,6 +66,8 @@ const REVIEWED_OPERATIONAL_FILES = new Set([
   '.github/workflows/alert-delivery.yml',
   '.github/workflows/intelligence-hub.yml',
   '.github/workflows/workflow-security-gate.yml',
+  // Usage governance is operational, never benign or release authorization.
+  'scripts/actions-usage-governance.cjs',
   // P0 #547 merge: these three production publication/GA policy workflows
   // were reviewed in exact-head CI and remain OPERATIONAL, not benign.
   // Any change still requires operator-reviewed release; no auto-deploy.

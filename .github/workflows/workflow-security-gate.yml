@@ -6,6 +6,8 @@ on:
     paths:
       - '.github/workflows/**'
       - 'tests-js/workflow-critical-action-pinning.test.js'
+      - 'scripts/actions-usage-governance.cjs'
+      - 'tests-js/actions-usage-governance.test.js'
       - 'scripts/production-drift-policy.cjs'
       - 'tests-js/production-drift-safety.test.js'
       - 'tests-js/production-drift-loop.test.js'
@@ -16,6 +18,8 @@ on:
     paths:
       - '.github/workflows/**'
       - 'tests-js/workflow-critical-action-pinning.test.js'
+      - 'scripts/actions-usage-governance.cjs'
+      - 'tests-js/actions-usage-governance.test.js'
       - 'scripts/production-drift-policy.cjs'
       - 'tests-js/production-drift-safety.test.js'
       - 'tests-js/production-drift-loop.test.js'
@@ -163,6 +167,8 @@ jobs:
           cache: npm
       - name: "Install locked dependencies"
         run: npm ci --legacy-peer-deps --ignore-scripts --no-audit --no-fund
+      - name: "Validate reviewed Actions inventory and cadence ceilings (offline)"
+        run: node --test tests-js/actions-usage-governance.test.js && node scripts/actions-usage-governance.cjs
       - name: "Build exactly the Cloudflare allowlisted static assets"
         run: npm run build:cloudflare
       - name: "Certify SOC identity across every built HTML asset"
